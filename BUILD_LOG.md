@@ -5,8 +5,8 @@
 | Phase | Status | Proof | Notes |
 | --- | --- | --- | --- |
 | P0 Foundation + Gate 0 | ✅ | `scripts/seed.py`, `scripts/sie_spike.py`, `pytest` | Foundation & Gate 0 SIE Serverless spike executed |
-| P1 Perceive + extract | ⬜ | | |
-| P2 Resolve + validate + decide | ⬜ | | |
+| P1 Perceive + extract | ✅ | `munim/perceive/`, `munim/extract.py`, `munim/normalize.py` | 49 normalizer/validator tests + live Whisper/LightOnOCR/GLiNER2.5/GLiNER-multi |
+| P2 Resolve + validate + decide | ✅ | `munim/resolve.py`, `munim/validate.py`, `munim/rules/engine.py`, `tests/test_pipeline_s1_s12.py` | S1–S12 + NO_MATCH pass on live SIE & $0 replay cache |
 | P3 Respond + approvals + web (Gate A) | ⬜ | | |
 | P4 Eval + lab + polish (Gate B) | ⬜ | | |
 | P5 Docs, security, freeze (Gate C) | ⬜ | | |

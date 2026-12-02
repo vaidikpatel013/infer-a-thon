@@ -15,6 +15,8 @@ authors = [
 dependencies = [
     "sie-sdk",
     "fastapi>=0.115.0",
+    "uvicorn>=0.32.0",
+    "python-multipart>=0.0.12",
     "sqlmodel>=0.0.22",
     "pydantic>=2.9.0",
     "rapidfuzz>=3.9.0",

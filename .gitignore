@@ -3,5 +3,7 @@ var/
 __pycache__/
 .venv/
 node_modules/
+.next/
+out/
 *.egg-info/
 .pytest_cache/

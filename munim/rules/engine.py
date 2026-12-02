@@ -10,6 +10,7 @@ from sqlmodel import Session
 
 from munim.db import Vendor
 from munim.resolve import resolve_item, resolve_po_and_grn
+from munim.respond import GUARD_MODEL, draft_and_guard_reply
 from munim.sie import SIEGateway
 from munim.validate import (
     check_arithmetic,
@@ -17,9 +18,6 @@ from munim.validate import (
     check_duplicates,
     validate_gstin,
 )
-
-TRANSLATE_MODEL = "google/madlad400-3b-mt"
-GUARD_MODEL = "Qwen/Qwen3Guard-Gen-4B"
 
 
 def _approvers_for_amount(amount: Decimal) -> tuple[int, str]:
@@ -463,32 +461,15 @@ def evaluate_case(
     decision = pol["decision"]
     outcome = decision["outcome"]
 
-    if outcome == "APPROVE_FOR_PAYMENT":
-        en_reply = f"Invoice {extracted['invoice']['number'].get('value') or ''} for Rs {decision.get('payable_inr')} is approved for payment by {decision.get('due_date')}."
-        msg_class, status = "commit", "awaiting_approval"
-    elif outcome == "PART_PAY":
-        en_reply = f"Approved part-payment of Rs {decision.get('payable_inr')} for received goods; please clarify the short-delivered quantity."
-        msg_class, status = "commit", "awaiting_approval"
-    elif outcome == "HOLD":
-        en_reply = f"Payment is paused for verification: {decision['reasons'][0]}"
-        msg_class, status = "info", "awaiting_approval"
-    elif outcome == "ASK":
-        cands = vendor_res.get("candidates", [])[:2]
-        if len(cands) >= 2 and vendor_res.get("policy_status") == "ASK":
-            en_reply = f"Please confirm which vendor this bill is for: {cands[0]['name']} or {cands[1]['name']}? Please share the bill number."
-        else:
-            en_reply = "Could not confirm the spoken amount clearly. Please reply with the exact amount and bill photo."
-        msg_class, status = "ask", "sent"
-    else:
-        en_reply = "We could not match this vendor in our records. Please share your GSTIN or full company name."
-        msg_class, status = "ask", "sent"
-
-    reply = _guard_and_translate_reply(
+    reply = draft_and_guard_reply(
         sie,
+        outcome=outcome,
         lang=preferred_lang,
-        english_text=en_reply,
-        msg_class=msg_class,
-        status=status,
+        invoice_number=extracted["invoice"]["number"].get("value"),
+        payable_inr=decision.get("payable_inr"),
+        due_date=decision.get("due_date"),
+        reasons=decision["reasons"],
+        candidates=vendor_res.get("candidates", []),
         use_sie=use_sie_reply,
     )
 

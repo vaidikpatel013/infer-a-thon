@@ -1,0 +1,281 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://munim.local/contracts/case.schema.json",
+  "title": "CaseResult",
+  "description": "Strict JSON contract for a Munim accounts-payable case evaluation result (Section 07 §5).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "case_id",
+    "inputs",
+    "vendor",
+    "invoice",
+    "checks",
+    "decision",
+    "replies",
+    "model_versions",
+    "timings_ms",
+    "cost_est_usd"
+  ],
+  "properties": {
+    "case_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "inputs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/InputItem"
+      }
+    },
+    "vendor": {
+      "$ref": "#/$defs/VendorResolution"
+    },
+    "invoice": {
+      "$ref": "#/$defs/InvoiceRecord"
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/RuleCheck"
+      }
+    },
+    "decision": {
+      "$ref": "#/$defs/DecisionBlock"
+    },
+    "replies": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ReplyItem"
+      }
+    },
+    "model_versions": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "timings_ms": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "number",
+        "minimum": 0
+      }
+    },
+    "cost_est_usd": {
+      "type": "number",
+      "minimum": 0
+    }
+  },
+  "$defs": {
+    "InputItem": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["kind"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["audio", "image", "pdf", "text", "csv"]
+        },
+        "lang": {
+          "type": ["string", "null"]
+        },
+        "sha256": {
+          "type": ["string", "null"]
+        },
+        "pages": {
+          "type": ["integer", "null"],
+          "minimum": 1
+        },
+        "duration_s": {
+          "type": ["number", "null"],
+          "minimum": 0
+        },
+        "mime": {
+          "type": ["string", "null"]
+        }
+      }
+    },
+    "VendorCandidate": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["id", "score"],
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": ["string", "null"] },
+        "score": { "type": "number", "minimum": 0, "maximum": 1 },
+        "why": { "type": ["object", "null"] }
+      }
+    },
+    "VendorResolution": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["id", "name", "score", "margin", "candidates"],
+      "properties": {
+        "id": { "type": ["string", "null"] },
+        "name": { "type": ["string", "null"] },
+        "score": { "type": "number", "minimum": 0, "maximum": 1 },
+        "margin": { "type": "number", "minimum": 0, "maximum": 1 },
+        "abstained": { "type": "boolean" },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/VendorCandidate"
+          }
+        }
+      }
+    },
+    "ExtractedField": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["value", "confidence"],
+      "properties": {
+        "value": { "type": ["string", "number", "null"] },
+        "normalised": { "type": ["string", "number", "null"] },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "source": { "type": ["string", "null"] },
+        "reason": { "type": ["string", "null"] },
+        "edited_by": { "type": ["string", "null"] }
+      }
+    },
+    "InvoiceLine": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["qty", "rate"],
+      "properties": {
+        "item_id": { "type": ["string", "null"] },
+        "description": { "type": ["string", "null"] },
+        "qty": { "type": "number", "minimum": 0 },
+        "unit": { "type": ["string", "null"] },
+        "rate": { "type": "string" },
+        "tax_pct": { "type": ["number", "null"], "minimum": 0 },
+        "amount": { "type": ["string", "null"] },
+        "po_qty": { "type": ["number", "null"], "minimum": 0 },
+        "po_rate": { "type": ["string", "null"] },
+        "grn_qty": { "type": ["number", "null"], "minimum": 0 },
+        "match_status": {
+          "type": ["string", "null"],
+          "enum": ["match", "qty_mismatch", "rate_mismatch", "no_grn", "no_po", null]
+        }
+      }
+    },
+    "InvoiceRecord": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["lines"],
+      "properties": {
+        "number": { "$ref": "#/$defs/ExtractedField" },
+        "date": { "$ref": "#/$defs/ExtractedField" },
+        "gstin": { "$ref": "#/$defs/ExtractedField" },
+        "po_number": { "$ref": "#/$defs/ExtractedField" },
+        "total_inr": { "$ref": "#/$defs/ExtractedField" },
+        "tax_inr": { "$ref": "#/$defs/ExtractedField" },
+        "bank_account": { "$ref": "#/$defs/ExtractedField" },
+        "ifsc": { "$ref": "#/$defs/ExtractedField" },
+        "upi_id": { "$ref": "#/$defs/ExtractedField" },
+        "lines": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/InvoiceLine"
+          }
+        }
+      }
+    },
+    "RuleCheck": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["rule", "result", "evidence"],
+      "properties": {
+        "rule": {
+          "type": "string",
+          "pattern": "^P-[1-9]$"
+        },
+        "result": {
+          "type": "string",
+          "enum": ["pass", "fail", "na"]
+        },
+        "evidence": {
+          "type": "object"
+        }
+      }
+    },
+    "DecisionBlock": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["outcome", "reasons", "approvers_needed"],
+      "properties": {
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "APPROVE_FOR_PAYMENT",
+            "PART_PAY",
+            "HOLD",
+            "ASK",
+            "NO_MATCH"
+          ]
+        },
+        "reasons": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "approvers_needed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "floor_applied": {
+          "type": ["string", "null"]
+        },
+        "due_date": {
+          "type": ["string", "null"]
+        },
+        "msme_days_left": {
+          "type": ["integer", "null"]
+        },
+        "payable_inr": {
+          "type": ["string", "null"]
+        }
+      }
+    },
+    "GuardVerdict": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["model", "verdict", "prob"],
+      "properties": {
+        "model": { "type": "string" },
+        "verdict": {
+          "type": "string",
+          "enum": ["safe", "unsafe", "controversial"]
+        },
+        "categories": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "prob": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "ReplyItem": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["lang", "class", "status", "guard"],
+      "properties": {
+        "lang": { "type": "string" },
+        "text": { "type": ["string", "null"] },
+        "class": {
+          "type": "string",
+          "enum": ["info", "ask", "commit"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["drafted", "blocked", "awaiting_approval", "sent"]
+        },
+        "guard": {
+          "$ref": "#/$defs/GuardVerdict"
+        }
+      }
+    }
+  }
+}

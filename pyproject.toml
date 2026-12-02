@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "munim"
+version = "0.1.0"
+description = "Munim: WhatsApp-native Indian MSME accounts-payable agent built on Superlinked Inference Engine (SIE)"
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "Apache-2.0" }
+authors = [
+    { name = "Vaidik Patel", email = "vaidikpatel013@users.noreply.github.com" },
+]
+dependencies = [
+    "sie-sdk",
+    "fastapi>=0.115.0",
+    "sqlmodel>=0.0.22",
+    "pydantic>=2.9.0",
+    "rapidfuzz>=3.9.0",
+    "pdfplumber>=0.11.0",
+    "pillow>=10.4.0",
+    "python-dotenv>=1.0.1",
+    "httpx>=0.27.0",
+    "pytest>=8.3.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["munim*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

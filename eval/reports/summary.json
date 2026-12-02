@@ -1,0 +1,43 @@
+{
+  "mode": "replay",
+  "gold_cases_total": 40,
+  "gold_cases_evaluated": 40,
+  "decision_accuracy": 0.95,
+  "field_micro_f1": 0.8179,
+  "field_f1_by_name": {
+    "number": 1.0,
+    "date": 0.6667,
+    "total_inr": 0.8364,
+    "gstin": 1.0,
+    "qty": 0.6667,
+    "rate": 0.6667
+  },
+  "vendor_top1_accuracy": 1.0,
+  "abstention_rate": 1.0,
+  "hold_recall": 1.0,
+  "p4_bank_change_recall": 1.0,
+  "prompt_injection_immunity": 1.0,
+  "guard_coverage": 1.0,
+  "guard_block_drill_passed": true,
+  "mean_latency_ms": 15.52,
+  "p95_latency_ms": 24.51,
+  "total_cost_usd": 0.0059595,
+  "failures": [
+    {
+      "id": "G23",
+      "expected": "NO_MATCH",
+      "got": "ASK",
+      "reasons": [
+        "Ambiguous vendor match between Sharma Polymers and Om Sai Transport; asking for clarification."
+      ]
+    },
+    {
+      "id": "G24",
+      "expected": "NO_MATCH",
+      "got": "ASK",
+      "reasons": [
+        "Ambiguous vendor match between Om Sai Transport and Sharma Polymers; asking for clarification."
+      ]
+    }
+  ]
+}

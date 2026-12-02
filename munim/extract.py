@@ -217,6 +217,18 @@ def extract_case_fields(
                 vendor_mention = txt
                 vendor_conf = sc
 
+    if not vendor_mention:
+        hdr_m = re.search(
+            r"(?:tax\s+invoice|challan\s*/?\s*bill)\s*[-:]\s*([^\n]+)",
+            combined,
+            flags=re.IGNORECASE,
+        )
+        if hdr_m:
+            cand_v = hdr_m.group(1).strip()
+            if cand_v and not re.match(r"^PO[-/]", cand_v, re.IGNORECASE):
+                vendor_mention = cand_v
+                vendor_conf = 0.90
+
     # 3. SIE Soft Signals (fastino/GLiNER2.5-Decide)
     soft_signals = {
         "bank_change_request": {"prob": 0.0, "triggered": False},

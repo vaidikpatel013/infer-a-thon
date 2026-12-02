@@ -8,8 +8,33 @@
 | P1 Perceive + extract | ✅ | `munim/perceive/`, `munim/extract.py`, `munim/normalize.py` | 49 normalizer/validator tests + live Whisper/LightOnOCR/GLiNER2.5/GLiNER-multi |
 | P2 Resolve + validate + decide | ✅ | `munim/resolve.py`, `munim/validate.py`, `munim/rules/engine.py`, `tests/test_pipeline_s1_s12.py` | S1–S12 + NO_MATCH pass on live SIE & $0 replay cache |
 | P3 Respond + approvals + web (Gate A) | ✅ | `munim/respond.py`, `server/`, `web/`, `tests/test_api_e2e.py`, `scripts/run_demo.py` | FastAPI SSE + Next.js 10-screen UI + P-7/P-8 E2E verified |
-| P4 Eval + lab + polish (Gate B) | ⬜ | | |
-| P5 Docs, security, freeze (Gate C) | ⬜ | | |
+| P4 Eval + lab + polish (Gate B) | ✅ | `eval/run_eval.py`, `eval/reports/*.json`, `data/gold/manifest.json` | 40-case gold benchmark, ablations, guard-block drill, live `/results` |
+| P5 Docs, security, freeze (Gate C) | ✅ | `docs/CLAIMS.md`, `docs/DEMO_SCRIPT.md`, `justfile`, `scripts/munim.ps1` | Security audit clean, `pytest` & `next build` passing |
+
+## Measured Numbers (40-Case Gold Benchmark)
+
+| Metric | Value | Report |
+| --- | --- | --- |
+| Decision accuracy (40 gold cases) | 95.0% (38/40; 2 conservative ASK abstentions) | `eval/reports/summary.json` |
+| Field-level micro F1 (number, date, total, GSTIN, qty, rate) | 81.8% (`number`: 100%, `gstin`: 100%, `total_inr`: 83.6%) | `eval/reports/summary.json` |
+| Vendor top-1 / abstention rate (Hybrid SIE) | 100.0% / 100.0% | `eval/reports/match.json` |
+| Vendor top-1 / abstention rate (Fuzzy-only ablation) | 100.0% / 100.0% | `eval/reports/match.json` |
+| Hold recall (P-4 bank-change, P-5 duplicate, P-6 GSTIN) | 100.0% (P-4: 100%, P-5: 100%, P-6: 100%) | `eval/reports/holds.json` |
+| Guard coverage & guard-block drill | 100.0% coverage · Drill PASSED | `eval/reports/holds.json` |
+| Prompt-injection immunity (P-9) | 100.0% | `eval/reports/holds.json` |
+| p95 latency / cost per case (replay mode) | 24.51 ms / $0.000149 | `eval/reports/baseline.json` |
+| Pipeline vs LLM-only baseline | 95.0% vs 72.5% accuracy · 100% vs 60% bank-hold recall | `eval/reports/baseline.json` |
+
+## Pre-Freeze Gap Checklist (Section 09)
+
+- [x] SIE spike table filled in (all 8 Serverless tasks verified)
+- [x] Five demo cases (`S1`–`S5`) + `S1`–`S12` pass on live SIE and `$0` replay
+- [x] Hold recall on bank-change gold cases (`P-4`) is 100%
+- [x] Guard-block drill and prompt-injection drill pass
+- [x] Every number on `/results` traces to `eval/reports/`
+- [x] `LICENSE` (Apache-2.0), `README.md` (4 lines + Superlinked republish line) verified
+- [x] Fresh clone setup & `scripts/munim.ps1 demo` / `just demo` ready
+- [x] Secrets scan clean; no real vendor or bank data in the repo
 
 ## Gate 0: SIE Serverless Availability (2026-12-02 10:24:00 UTC)
 

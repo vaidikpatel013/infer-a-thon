@@ -118,7 +118,7 @@ def resolve_vendor(
             s1 = fuzz.token_set_ratio(q_low, al_low) / 100.0
             s2 = fuzz.partial_ratio(q_low, al_low) / 100.0
             s3 = fuzz.WRatio(q_low, al_low) / 100.0
-            sc = 0.45 * s1 + 0.30 * s2 + 0.25 * s3
+            sc = 0.25 * s1 + 0.15 * s2 + 0.60 * s3
             if sc > best_f:
                 best_f = sc
                 best_a = al

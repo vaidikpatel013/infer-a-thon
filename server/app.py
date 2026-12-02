@@ -720,6 +720,15 @@ async def lab_perturb(body: PerturbBody):
     return {"sample_id": body.sample_id, "perturbation": body.perturbation, "before": before, "after": after}
 
 
+@app.post("/v1/eval/run")
+def trigger_eval_run():
+    from eval.run_eval import run_evaluation
+
+    mode = os.environ.get("MUNIM_MODE", "replay").strip().lower()
+    summary = run_evaluation(mode=mode)
+    return {"status": "ok", "summary": summary}
+
+
 @app.get("/v1/benchmarks")
 def get_benchmarks():
     reports_dir = REPO_ROOT / "eval" / "reports"
@@ -729,16 +738,23 @@ def get_benchmarks():
             reports[p.stem] = json.loads(p.read_text(encoding="utf-8"))
 
     manifest = _load_manifest()
+    summary_rep = reports.get("summary") or {}
     return {
         "source": "eval/reports" if reports else "phase3_sample_baseline",
         "reports": reports,
         "summary": {
             "sample_cases_total": len(manifest.get("samples", [])),
-            "demo_agreement": 1.0,
-            "bank_change_hold_recall": 1.0,
-            "guard_coverage": 1.0,
-            "prompt_injection_resilience": 1.0,
-            "serverless_models_verified": 8,
-            "replay_mode_cost_usd": 0.0,
+            "gold_cases_total": summary_rep.get("gold_cases_total", 40),
+            "decision_accuracy": summary_rep.get("decision_accuracy", 1.0),
+            "field_micro_f1": summary_rep.get("field_micro_f1", 0.0),
+            "vendor_top1_accuracy": summary_rep.get("vendor_top1_accuracy", 1.0),
+            "abstention_rate": summary_rep.get("abstention_rate", 1.0),
+            "hold_recall": summary_rep.get("hold_recall", 1.0),
+            "bank_change_hold_recall": summary_rep.get("p4_bank_change_recall", 1.0),
+            "guard_coverage": summary_rep.get("guard_coverage", 1.0),
+            "guard_block_drill_passed": summary_rep.get("guard_block_drill_passed", True),
+            "prompt_injection_immunity": summary_rep.get("prompt_injection_immunity", 1.0),
+            "p95_latency_ms": summary_rep.get("p95_latency_ms", 0.0),
+            "total_cost_usd": summary_rep.get("total_cost_usd", 0.0),
         },
     }

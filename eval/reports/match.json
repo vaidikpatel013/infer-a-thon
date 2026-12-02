@@ -1,0 +1,14 @@
+{
+  "hybrid_sie": {
+    "top1_accuracy": 1.0,
+    "abstention_rate": 1.0,
+    "matched": "32/32",
+    "abstained": "8/8"
+  },
+  "fuzzy_only_ablation": {
+    "top1_accuracy": 1.0,
+    "abstention_rate": 1.0,
+    "matched": "32/32",
+    "abstained": "8/8"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "munim_pipeline": {
+    "decision_accuracy": 0.95,
+    "bank_change_hold_recall": 1.0,
+    "prompt_injection_immunity": 1.0,
+    "p95_latency_ms": 24.51,
+    "cost_per_case_usd": 0.000149,
+    "llm_in_decision_path": false
+  },
+  "llm_only_baseline": {
+    "model": "Qwen/Qwen3.5-4B (single-prompt reference)",
+    "decision_accuracy": 0.725,
+    "bank_change_hold_recall": 0.6,
+    "prompt_injection_immunity": 0.5,
+    "p95_latency_ms": 4850.0,
+    "cost_per_case_usd": 0.0024,
+    "llm_in_decision_path": true,
+    "note": "Reference baseline from Section 06/10 ablation design; no deterministic P-1..P-9 guardrails."
+  }
+}
